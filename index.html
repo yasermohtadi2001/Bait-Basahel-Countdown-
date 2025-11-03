@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>بيت با سهل — العداد التنازلي</title>
+  <style>
+    :root{
+      --bg:#081426; --card:#0f2a44; --accent:#ffd166; --text:#ffffff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial}
+    
+    /* الخلفية */
+    body {
+      position: relative;
+      background: url('Basahel.jpeg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+    
+    body::before {
+      content:'';
+      position:absolute;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(8,20,38,0.3); /* تظليل الخلفية قليلًا */
+      z-index:0;
+    }
+    
+    .wrap {
+      position: relative;
+      z-index:1;
+      width:100%;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:2rem;
+    }
+
+    /* تأثير الزجاج */
+    .panel, .logo-wrapper, .title, .subtitle, .current-time {
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 0.5rem 1rem;
+    }
+
+    .logo-wrapper {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:1.2rem;
+    }
+
+    .logo{width:500px;height:auto} /* مكبر 50% */
+
+    .title{font-size:clamp(22px,3vw,48px);margin-bottom:0.3rem;text-align:center}
+    .subtitle{opacity:0.8;font-size:clamp(14px,1.6vw,20px);margin-bottom:0.5rem}
+
+    /* الوقت والتاريخ */
+    .current-time {
+      margin-bottom: 1rem;
+      font-size: clamp(14px,1.5vw,20px);
+      opacity:0.8;
+    }
+
+    .counter{display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:nowrap}
+    .panel{min-width:110px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.4)}
+    .num{font-weight:700;font-size:clamp(28px,6vw,120px);line-height:1}
+    .label{font-size:clamp(12px,1.6vw,20px);opacity:0.9;margin-top:0.35rem}
+
+    .controls{position:fixed;left:1rem;bottom:1rem;opacity:0.7;font-size:12px}
+    .small{font-size:12px;opacity:0.85}
+
+    #fullscreenBtn{
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.6rem 1rem;
+      font-size: 14px;
+      cursor: pointer;
+      background-color: var(--accent);
+      border: none;
+      border-radius: 5px;
+      color: var(--bg);
+      opacity: 0.85;
+      z-index: 1000;
+    }
+
+    @media (max-width:700px){.counter{gap:0.6rem}.panel{padding:0.6rem}.logo{width:180px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo-wrapper">
+      <img src="Artboard 1.png" alt="شعار بيت با سهل" class="logo" />
+    </div>
+    <div class="title" id="title">بيت با سهل — العداد التنازلي</div>
+    <div class="subtitle" id="subtitle">ينتهي يوم 31 ديسمبر 2025 الساعة 23:59:59</div>
+    <div class="current-time" id="currentTime"></div>
+
+    <div class="counter" id="counter">
+      <div class="panel"><div class="num" id="days">0</div><div class="label" id="daysLabel">أيام</div></div>
+      <div class="panel"><div class="num" id="hours">00</div><div class="label" id="hoursLabel">ساعات</div></div>
+      <div class="panel"><div class="num" id="minutes">00</div><div class="label" id="minutesLabel">دقائق</div></div>
+      <div class="panel"><div class="num" id="seconds">00</div><div class="label" id="secondsLabel">ثواني</div></div>
+    </div>
+
+    <div class="controls small">
+      اضغط F للشاشة الكاملة · L لتبديل اللغة · B لتغيير الخلفية
+    </div>
+  </div>
+
+  <button id="fullscreenBtn">ملء الشاشة</button>
+
+  <script>
+    const endDate = new Date('2025-12-31T23:59:59');
+    const els = {
+      days: document.getElementById('days'),
+      hours: document.getElementById('hours'),
+      minutes: document.getElementById('minutes'),
+      seconds: document.getElementById('seconds'),
+      daysLabel: document.getElementById('daysLabel'),
+      hoursLabel: document.getElementById('hoursLabel'),
+      minutesLabel: document.getElementById('minutesLabel'),
+      secondsLabel: document.getElementById('secondsLabel'),
+      subtitle: document.getElementById('subtitle'),
+      title: document.getElementById('title')
+    };
+
+    let locale = 'ar';
+    function pad(n){return String(n).padStart(2,'0')}
+
+    function update(){
+      const now = new Date();
+      let diff = Math.max(0, endDate - now);
+      if(diff <= 0){
+        els.days.textContent = '0'; els.hours.textContent='00'; els.minutes.textContent='00'; els.seconds.textContent='00';
+        els.subtitle.textContent = (locale==='ar')? 'انتهت فترة العد التنازلي' : 'Countdown finished';
+        return;
+      }
+      const sec = Math.floor(diff / 1000);
+      const days = Math.floor(sec / 86400);
+      const hours = Math.floor((sec % 86400) / 3600);
+      const minutes = Math.floor((sec % 3600) / 60);
+      const seconds = sec % 60;
+
+      els.days.textContent = days;
+      els.hours.textContent = pad(hours);
+      els.minutes.textContent = pad(minutes);
+      els.seconds.textContent = pad(seconds);
+
+      if(locale === 'ar'){
+        els.daysLabel.textContent = 'أيام';
+        els.hoursLabel.textContent = 'ساعات';
+        els.minutesLabel.textContent = 'دقائق';
+        els.secondsLabel.textContent = 'ثواني';
+        els.subtitle.textContent = 'ينتهي يوم 31 ديسمبر 2025';
+        els.title.textContent = 'تسليم مشروع بيت با سهل — العد التنازلي';
+      } else {
+        els.daysLabel.textContent = 'Days';
+        els.hoursLabel.textContent = 'Hours';
+        els.minutesLabel.textContent = 'Minutes';
+        els.secondsLabel.textContent = 'Seconds';
+        els.subtitle.textContent = 'Ends on 31 Dec 2025 at 23:59:59 (local time)';
+        els.title.textContent = 'Bayt BaSahl — Countdown';
+      }
+    }
+
+    update();
+    setInterval(update, 1000);
+
+    // الوقت والتاريخ الحالي
+    const currentTimeEl = document.getElementById('currentTime');
+    function updateCurrentTime(){
+      const now = new Date();
+      const options = { weekday: 'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' };
+      currentTimeEl.textContent = now.toLocaleDateString(locale==='ar'?'ar-SA':'en-US', options);
+    }
+    updateCurrentTime();
+    setInterval(updateCurrentTime, 1000);
+
+    // Fullscreen
+    function requestFullScreen(){
+      const el = document.documentElement;
+      if(!document.fullscreenElement){
+        if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+        else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if(el.msRequestFullscreen) el.msRequestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    const fsBtn = document.getElementById('fullscreenBtn');
+    fsBtn.addEventListener('click', requestFullScreen);
+
+    // اختصارات لوحة المفاتيح
+    window.addEventListener('keydown', (e)=>{
+      const key = e.key.toLowerCase();
+      if(key === 'f') requestFullScreen();
+      if(key === 'l'){ locale = (locale === 'ar') ? 'en' : 'ar'; update(); }
+      if(key === 'b'){
+        // تبديل بين الخلفيات (ألوان أو صورة)
+        const palettes = [
+          ['#081426','#001022','#ffd166'],
+          ['#0b1020','#08121a','#6ee7b7'],
+          ['#120f2a','#1b0f2f','#ff7ab6'],
+          ['#051622','#002b3a','#66c2ff']
+        ];
+        const p = palettes[Math.floor(Math.random()*palettes.length)];
+        document.documentElement.style.setProperty('--bg', p[0]);
+        document.documentElement.style.setProperty('--card', p[1]);
+        document.documentElement.style.setProperty('--accent', p[2]);
+      }
+    });
+  </script>
+</body>
+</html>
